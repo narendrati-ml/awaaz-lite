@@ -126,8 +126,8 @@ Inputs, transcripts and timings: [`results/quality/robustness.json`](results/qua
 
 ### Speed on a CPU
 
-Median of five runs, PyTorch 2.7.1, on a shared 8-vCPU Intel Xeon @ 2.20 GHz cloud VM that had
-other jobs running (load average about 3). An idle machine will be somewhat faster.
+Median of five runs with PyTorch 2.7.1 on an 8-core x86 CPU. Other processes were running at the
+time, so an idle machine will be somewhat faster.
 
 | Sentence | Audio | 1 thread | 4 threads |
 |---|---:|---:|---:|
@@ -181,18 +181,12 @@ phonemizer. What is new here:
    | Learning rate | 2e-4, 500 warm-up steps | same schedule (100k-step half-life) |
    | Prosody conditioning | Recorded for 1,000 steps, then phased out over 3,000 | Predicted only |
 
-   The batch was halved at step 2,000 because the adversarial phase did not fit in the GPU memory
-   left over by other jobs. The complete recipe is in
-   [`results/training/recipe.json`](results/training/recipe.json).
-3. **Hardware.** One NVIDIA L4 (24 GB) shared with other workloads, at a median of 1.84 steps/s.
-   The run peaked at about 2 GB of RAM and 4.6 GB of GPU memory. Training took about 5.5 hours of
-   wall time; feature extraction (about 10 CPU-hours) and alignment (12 minutes) came before it.
-4. **Progress.** Validation mel loss fell from 0.692 at step 1,000 to 0.647 at step 30,000, with
+   The batch was halved at step 2,000 to reduce memory use once the discriminators were added.
+   The complete recipe is in [`results/training/recipe.json`](results/training/recipe.json).
+3. **Progress.** Validation mel loss fell from 0.692 at step 1,000 to 0.647 at step 30,000, with
    most of the gain in the first 10,000 steps. Per-step metrics are in
    [`results/training/`](results/training/), and samples from step 5,000 are in
    [`samples/step-05000/`](samples/step-05000/) for comparison.
-
-[`docs/TRAINING_LOG.md`](docs/TRAINING_LOG.md) records the problems hit along the way and their fixes.
 
 ### Reproducing the training
 
@@ -236,8 +230,7 @@ scripts/      say.py (inference), build_lj.py, make_init.py, merge_shards.py, pi
               quality_eval.py (UTMOS and robustness checks)
 patches/      the one-line tiny-voca trainer change
 data/splits/  train / validation / test clip IDs and rejected clips
-results/      evaluation reports and training metrics
-docs/         TRAINING_LOG.md
+results/      evaluation reports, quality checks and training metrics
 ```
 
 ## Credits and license

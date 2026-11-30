@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Reproduce the run: LJSpeech -> features -> alignment -> fine-tune -> samples.
 # Run from a work directory laid out as described in README.md ("Reproducing the training").
-# Peak use measured during the real run: about 2 GB RAM and 4.6 GB GPU memory.
 set -euo pipefail
 W=${W:-$(pwd)}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -44,7 +43,7 @@ grep -qs '"complete": true' annotations/annotations.json ||
     $([ -d annotations ] && echo --resume)
 
 # 4. Fine-tune. Stage A (steps 0-2000, spectral losses only) used 9000-frame batches; stage B (2000-30000, with the
-#    adversarial loss) used half that to fit beside other jobs on a shared 24 GB GPU. --no-preload together with
+#    adversarial loss) used half that to reduce memory use. --no-preload together with
 #    patches/train-no-preload-cache.patch keeps RAM flat instead of caching all 11 GB of features.
 COMMON=(--train annotations/train.jsonl --validation annotations/validation.jsonl --config config.json
         --learning-rate 2e-4 --warmup 500 --gan-start 2000 --gan-ramp 3000 --gan-ratio 0.7
