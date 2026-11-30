@@ -8,7 +8,8 @@ tiny-voca ships two voices, F2 and M2, that were trained only on synthetic speec
 third voice, **LJ**, learned from 24 hours of a real human reader. On held-out sentences, Whisper
 transcribes it as accurately as it transcribes the real recordings.
 
-Listen: [`samples/final/`](samples/final/) (LJ, F2 and M2 reading the same four sentences).
+Listen: [`samples/`](samples/README.md) has everyday sentences, real-vs-generated pairs and all
+three voices.
 
 | | |
 |---|---|
@@ -225,7 +226,7 @@ stays flat instead of growing to the full 11 GB feature set.
 
 ```
 weights/      tiny-voca-lj.pt (inference checkpoint) and config.json
-samples/      final/ and step-05000/ example clips
+samples/      showcase/, compare/ (real vs generated), final/ and step-05000/ clips
 scripts/      say.py (inference), build_lj.py, make_init.py, merge_shards.py, pipeline.sh,
               quality_eval.py (UTMOS and robustness checks)
 patches/      the one-line tiny-voca trainer change
