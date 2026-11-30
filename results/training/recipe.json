@@ -1,0 +1,108 @@
+{
+  "batch_frames": 4500,
+  "max_batch": 16,
+  "learning_rate": 0.0002,
+  "warmup": 500,
+  "lr_half_life": 100000,
+  "grad_clip": 10.0,
+  "gan_start": 2000,
+  "gan_ratio": 0.7,
+  "gan_ramp": 3000,
+  "feature_matching": 30.0,
+  "gan_scale_max": 2000.0,
+  "crop_samples": 8192,
+  "crops": 2,
+  "teacher_hold": 1000,
+  "teacher_ramp": 3000,
+  "teacher_final": 0.0,
+  "subset": null,
+  "validation_size": 32,
+  "seed": 20261113,
+  "voiced_vowel_targets": true,
+  "weights": {
+    "duration": 1.0,
+    "pause": 1.0,
+    "pitch": 2.0,
+    "pitch_spread": 2.0,
+    "voicing": 1.0,
+    "energy": 1.0,
+    "mel_head": 2.0,
+    "stft": 2.0,
+    "mel": 10.0
+  },
+  "branched_from": {
+    "step": 2000,
+    "recipe": {
+      "batch_frames": 9000,
+      "max_batch": 32,
+      "learning_rate": 0.0002,
+      "warmup": 500,
+      "lr_half_life": 100000,
+      "grad_clip": 10.0,
+      "gan_start": 2000,
+      "gan_ratio": 0.7,
+      "gan_ramp": 3000,
+      "feature_matching": 30.0,
+      "gan_scale_max": 2000.0,
+      "crop_samples": 8192,
+      "crops": 2,
+      "teacher_hold": 1000,
+      "teacher_ramp": 3000,
+      "teacher_final": 0.0,
+      "subset": null,
+      "validation_size": 32,
+      "seed": 20261113,
+      "voiced_vowel_targets": true,
+      "weights": {
+        "duration": 1.0,
+        "pause": 1.0,
+        "pitch": 2.0,
+        "pitch_spread": 2.0,
+        "voicing": 1.0,
+        "energy": 1.0,
+        "mel_head": 2.0,
+        "stft": 2.0,
+        "mel": 10.0
+      },
+      "branched_from": {
+        "step": 0,
+        "recipe": {
+          "gan_start": 0,
+          "released_step": 104737,
+          "seed_voice": "F2"
+        },
+        "datasets": [],
+        "loaded": {
+          "grown": [],
+          "new": [
+            "mel_head.weight",
+            "mel_head.bias"
+          ],
+          "dropped": [],
+          "critics": false,
+          "optimizer": false
+        },
+        "frontend": "c729f235e10daa1a08ce7711169c1cb93fb552b3c24eecb16527513d7b69d4da",
+        "annotation": "64a2c63c81fd7c72bbeee5d3454ee5e8c43f5adc7a90c77a97c2c0fd0ca613f0"
+      }
+    },
+    "datasets": [
+      "77c428d1c0ddd1434021115dc3d36d6dd2bd9a12d34cb7d44372b7b22f650ae9",
+      "2e68f41cab99e6620c6e7bfb280a9096419d9f618e65da3821ad37ed16c14bf1"
+    ],
+    "loaded": {
+      "grown": [],
+      "new": [],
+      "dropped": [],
+      "critics": false,
+      "optimizer": true
+    }
+  },
+  "annotation": "17a99a6d660fd369f2dd56e589be67e8bc9c6e815de9c0066c7a65c44cd09d9e",
+  "frontend": "c729f235e10daa1a08ce7711169c1cb93fb552b3c24eecb16527513d7b69d4da",
+  "train_utterances": 12804,
+  "datasets": [
+    "77c428d1c0ddd1434021115dc3d36d6dd2bd9a12d34cb7d44372b7b22f650ae9",
+    "2e68f41cab99e6620c6e7bfb280a9096419d9f618e65da3821ad37ed16c14bf1"
+  ]
+}

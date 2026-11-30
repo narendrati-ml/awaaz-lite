@@ -1,0 +1,13 @@
+diff --git a/src/tiny_voca/train.py b/src/tiny_voca/train.py
+index 552135a..7f5363a 100644
+--- a/src/tiny_voca/train.py
++++ b/src/tiny_voca/train.py
+@@ -337,7 +337,7 @@ def main():
+     torch.manual_seed(args.seed)
+     torch.backends.cuda.matmul.allow_tf32 = True
+     torch.backends.cudnn.allow_tf32 = True
+-    train = AnnotatedDataset(args.train, c, voiced_vowels=not args.recorded_voicing)
++    train = AnnotatedDataset(args.train, c, cache=not args.no_preload, voiced_vowels=not args.recorded_voicing)
+     validation = AnnotatedDataset(args.validation, c, voiced_vowels=not args.recorded_voicing)
+     check_leakage(train, validation)
+     if train.annotation != validation.annotation:

@@ -1,0 +1,17 @@
+awaaz-lite
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product is a derived work of tiny-voca (https://github.com/n4ze3m/tiny-voca), Copyright Muhammed
+Nazeem, licensed under the Apache License, Version 2.0. It includes model weights fine-tuned from the
+tiny-voca release weights (https://huggingface.co/n4ze3m/tiny-voca, file tiny-voca.pt) and a
+modification of tiny-voca's training code (upstream commit 4bf796d29ea775edd5a7cc5ee3a6806b3c3b91f6).
+
+Changes made relative to tiny-voca:
+- weights/tiny-voca-lj.pt: the released weights with a third voice ("LJ") added to the voice
+  embedding tables and the whole model fine-tuned for 30,000 steps on LJSpeech.
+- patches/train-no-preload-cache.patch: src/tiny_voca/train.py disables the training-set feature
+  cache when --no-preload is given.
+- scripts/: new data preparation, checkpoint conversion, training orchestration and inference scripts.
+
+The LJ voice was learned from the LJ Speech Dataset (https://keithito.com/LJ-Speech-Dataset/) by
+Keith Ito and Linda Johnson, which is in the public domain.
