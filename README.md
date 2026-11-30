@@ -18,6 +18,7 @@ Listen: [`samples/final/`](samples/final/) (LJ, F2 and M2 reading the same four 
 | Audio | 24 kHz mono |
 | Speed | 26–41× real time on one CPU thread, 30–64× on four |
 | Intelligibility | 2.6% word error rate (real recordings: 2.9%) |
+| Naturalness | 4.26 predicted MOS (real recordings: 4.38) |
 | License | Apache-2.0 |
 
 ## Quick start
@@ -63,9 +64,65 @@ in LJSpeech. Full reports: [`results/eval/`](results/eval/).
 | Pitch variation (std. dev.) | 3.72 st | **3.88 st** | 4.04 st |
 | Length relative to the recording | 0.97 | 0.97 | 1.00 |
 
-The word error rate measures whether the words come out right, not how human the voice sounds.
-Naturalness has not been scored (no listening test or MOS predictor yet). The test sets are small,
-so treat these figures as a sanity check rather than a benchmark.
+The word error rate measures whether the words come out right, not how human the voice sounds;
+the next two sections cover that. The test sets are small, so treat these figures as a sanity check
+rather than a benchmark.
+
+### Naturalness (predicted MOS)
+
+[UTMOS22](https://github.com/sarulab-speech/UTMOS22) (strong learner) predicts the mean opinion score
+that human listeners would give, from 1 to 5. Scored on all 131 test sentences; per-clip scores are
+in [`results/quality/utmos.json`](results/quality/utmos.json).
+
+| | Mean | Std. dev. | Clips below 4.0 |
+|---|---:|---:|---:|
+| Real LJSpeech recordings | 4.38 | 0.09 | 0 |
+| **awaaz-lite, step 30,000 (released)** | **4.26** | 0.21 | 20 |
+| awaaz-lite, step 5,000 | 4.30 | 0.17 | 11 |
+
+The released model is 0.12 below the real speaker on average, and scores as high as the recording
+or higher on 47 of the 131 sentences. Training past step 5,000 made the words much more accurate
+(14.6% → 2.6% word error rate) but did not raise predicted naturalness; the two checkpoints are
+statistically tied, with a few more low outliers at step 30,000. A predicted MOS is not a listening
+test; no human ratings have been collected.
+
+### Detectability
+
+Each clip was scored by two anti-spoofing detectors (AASIST models from a separate project) at
+their own decision thresholds. Scores are in [`results/quality/`](results/quality/).
+
+| Detector | Real recordings flagged as fake | awaaz-lite clips flagged as fake |
+|---|---:|---:|
+| SSL-AASIST, trained on ASVspoof 2019 + ASVspoof 5 + FoR + WaveFake | 0 / 131 | **131 / 131** |
+| AASIST, trained on ASVspoof 2019 only | 111 / 131 | 131 / 131 |
+
+The SSL-AASIST model separates the two sets completely (mean score +14.1 for real, −8.8 for
+generated; threshold 10.5). Its training data includes WaveFake, which contains this same speaker,
+both the real LJSpeech clips and vocoded copies of them, so it is a demanding test. The
+ASVspoof-2019-only model also flags most real LJSpeech clips, so its result says nothing about this
+voice. In short: the voice sounds close to the original by predicted MOS, but a current detector
+identifies it as synthetic every time.
+
+### Robustness on difficult text
+
+35 hand-written inputs (long paragraphs, numbers, currency, dates, abbreviations, names, URLs,
+capitals, heavy punctuation, very short inputs), each synthesized and transcribed with Whisper.
+Inputs, transcripts and timings: [`results/quality/robustness.json`](results/quality/robustness.json).
+
+- **No failures of the audio itself.** No crashes, no runaway or truncated audio, no clipping
+  (peak 0.66). Two paragraphs of 19 and 23 seconds were transcribed word for word.
+- **Handled correctly:** amounts (`1,250.50 rupees`, `$49.99`, `₹3,999`), large numbers,
+  percentages, phone numbers and OTPs read digit by digit, ordinals, `Dr.`, `Mr.`/`Mrs.`, `St.`,
+  `e.g.`, `vs.`, acronyms (`KYC`, `NASA`, `FBI`), all-caps text, emails and URLs, and common Indian
+  names (Priya Sharma, Venkataraman Subramanian, Thiruvananthapuram).
+- **Problems found:**
+  - `12/03/2025` is read as *December 3rd*, US style. Expand dates before synthesis if they are
+    day-first.
+  - `Aadhaar` came out as *"odd harp"*. Words missing from the English dictionary are guessed from
+    their spelling, so Indian terms need a pronunciation entry or respelling.
+  - Unfamiliar non-English names were garbled (*Siobhan*, *Xiaoming Zhang*).
+  - Romanized Hindi (`Aap kaise ho? Main theek hoon.`) is read as English and is not
+    understandable. The model is English-only.
 
 ### Speed on a CPU
 
@@ -166,14 +223,17 @@ stays flat instead of growing to the full 11 GB feature set.
   person would say them.
 - **F2 and M2** were not trained further, so their sound may have drifted from the originals. They
   still read the new sentences without errors.
-- **Not measured:** naturalness (MOS) and robustness on long or unusual text.
+- **Detectable.** A current anti-spoofing detector flags every generated clip (see
+  [Detectability](#detectability)).
+- **Naturalness is predicted, not rated.** No human listening test has been run.
 
 ## Repository layout
 
 ```
 weights/      tiny-voca-lj.pt (inference checkpoint) and config.json
 samples/      final/ and step-05000/ example clips
-scripts/      say.py (inference), build_lj.py, make_init.py, merge_shards.py, pipeline.sh
+scripts/      say.py (inference), build_lj.py, make_init.py, merge_shards.py, pipeline.sh,
+              quality_eval.py (UTMOS and robustness checks)
 patches/      the one-line tiny-voca trainer change
 data/splits/  train / validation / test clip IDs and rejected clips
 results/      evaluation reports and training metrics
@@ -187,4 +247,5 @@ Apache-2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE). awaaz-lite is a derived
 model weights and training code. The new voice is learned from
 [LJSpeech](https://keithito.com/LJ-Speech-Dataset/) by Keith Ito and Linda Johnson (public domain).
 Training also used the dizione phonemizer, `facebook/wav2vec2-lv-60-espeak-cv-ft` (Apache-2.0) for
-alignment, and Whisper (MIT) for evaluation; none of these are included in this repository.
+alignment, and Whisper (MIT) and UTMOS22 (MIT, via [SpeechMOS](https://github.com/tarepan/SpeechMOS))
+for evaluation; none of these are included in this repository.
